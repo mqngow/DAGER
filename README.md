@@ -1,6 +1,6 @@
 # DAGER — Long-Term Investment Research & Decision Engine
 
-**DAGER** is a financial analysis web application and automated data pipeline that evaluates whether a public company is a strong long-term investment (**6-month to 3-year horizon**).
+**DAGER** is a financial analysis web application and automated data pipeline that evaluates whether a public company is a strong long-term investment (**1-month to 5-year horizon**).
 
 It combines fundamental analysis from **SEC EDGAR filings** (with a primary focus on balance sheet health, cash flows, and financial ratios), **NLP sentiment analysis** from financial news and earnings transcripts, and **market price action** to produce a transparent, multi-factor investment thesis.
 
@@ -10,10 +10,10 @@ It combines fundamental analysis from **SEC EDGAR filings** (with a primary focu
 
 1. **Balance Sheet & Fundamental Health**: Extract XBRL financial facts (10-K / 10-Q) from SEC EDGAR to evaluate working capital, debt structure, liquidity, free cash flow runway, and return on invested capital (ROIC).
 2. **News & Narrative Sentiment**: Scrape and score recent company news, RSS feeds, MD&A sections, and earnings call transcripts using financial NLP (`FinBERT`) to capture qualitative momentum and risk signals.
-3. **Market Price & Valuation Context**: Pull historical and current stock prices to compare intrinsic value against market pricing, calculating margin of safety and 6-month to 3-year upside/downside potential.
+3. **Market Price & Valuation Context**: Pull historical and current stock prices to compare intrinsic value against market pricing, calculating margin of safety and 1-month to 5-year upside/downside potential.
 4. **Dual Execution Model**:
    - **Pre-Computed S&P 500 Store (Daily Prefect Flows)**: A scheduled daily pipeline ingests filings, news, and prices for S&P 500 constituents and stores evaluations in the database for instant retrieval.
-   - **On-Demand Ticker / Company Lookup (Cache-Miss Fallback)**: Users can search **any** ticker or company name. If the company is already in the database and fresh, DAGER serves the stored analysis immediately. If not stored, DAGER dynamically triggers an on-demand pipeline to pull SEC EDGAR balance sheets, recent news sentiment, and stock prices, then computes and caches the 6-month to 3-year investment prediction.
+   - **On-Demand Ticker / Company Lookup (Cache-Miss Fallback)**: Users can search **any** ticker or company name. If the company is already in the database and fresh, DAGER serves the stored analysis immediately. If not stored, DAGER dynamically triggers an on-demand pipeline to pull SEC EDGAR balance sheets, recent news sentiment, and stock prices, then computes and caches the 1-month to 5-year investment prediction.
 
 ---
 
@@ -92,7 +92,7 @@ DAGER/
 │   │   ├── sentiment/               # NLP and qualitative signal processing
 │   │   │   ├── parser.py            # Text extraction, clean HTML, 10-K/10-Q MD&A parsing
 │   │   │   └── scorer.py            # FinBERT sentiment weighting, recency decay & signal aggregation
-│   │   └── evaluator/               # Decision engine (6-month to 3-year horizon)
+│   │   └── evaluator/               # Decision engine ( to 5-year horizon)
 │   │       ├── valuation.py         # Fair value estimation, price multiples & margin-of-safety checks
 │   │       └── ranker.py            # Multi-factor composite scoring (Fundamentals + Sentiment + Price)
 │   │
@@ -135,7 +135,7 @@ DAGER produces an investment verdict (**Strong Buy / Buy / Hold / Avoid**) and a
 
 ### 2. Valuation & Price Action (`valuation.py` + Market Prices)
 - **Intrinsic vs. Market Price**: Compares normalized earnings and FCF against current market cap and historical price trends.
-- **Margin of Safety**: Evaluates whether the current stock price offers sufficient upside over a 6-month to 3-year holding period relative to balance sheet risk.
+- **Margin of Safety**: Evaluates whether the current stock price offers sufficient upside over a  to 5-year holding period relative to balance sheet risk.
 
 ### 3. News & Qualitative Sentiment (`parser.py`, `scorer.py`)
 - **News & RSS Sentiment**: Aggregates recent company news headlines and articles, scored via `FinBERT` (positive / neutral / negative probability) with time-decay weighting.
@@ -159,7 +159,7 @@ DAGER produces an investment verdict (**Strong Buy / Buy / Hold / Avoid**) and a
 ### Phase 3: Core Analysis Engine (Fundamentals, Sentiment, Evaluator)
 - [x] **`dager/core/fundamentals/`**: Parse SEC XBRL `us-gaap` tags into standardized time series and compute balance sheet health (`balance_sheet.py`), cash flow metrics (`cash_flow.py`), profitability (`income.py`), and cross-statement ratios (`ratios.py`).
 - [x] **`dager/core/sentiment/`**: Clean HTML/text (`parser.py`) and run FinBERT scoring with time-decay aggregation (`scorer.py`).
-- [x] **`dager/core/evaluator/`**: Combine balance sheet health, price valuation (`valuation.py`), and sentiment into a 6-month to 3-year investment score and human-readable thesis (`ranker.py`).
+- [x] **`dager/core/evaluator/`**: Combine balance sheet health, price valuation (`valuation.py`), and sentiment into a 1-month to 5-year investment score and human-readable thesis (`ranker.py`).
 
 ### Phase 4: Persistence Layer (S&P 500 Store & Cache Lookup)
 - [x] **`dager/storage/db.py` & `models.py`**: Configure SQLAlchemy engine/sessions and tables for `Company`, `FinancialStatement`, `StockPrice`, `SentimentRecord`, and `EvaluationResult`.
